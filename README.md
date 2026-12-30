@@ -8,8 +8,22 @@ serves click and conversion predictions from them.
 
 ## Status
 
-Early development. Milestone 0 (project foundation) is in progress. Nothing
-here is ready to run yet.
+Early development. Milestone 0 (project foundation) is in progress. Only the
+local Kafka and Redis services run so far.
+
+## Run the local services
+
+Requires Docker with Compose v2.
+
+```sh
+docker compose up -d --wait
+bash infra/smoke-test.sh
+docker compose down
+```
+
+Kafka listens on `localhost:9092` and Redis on `localhost:6379`. To change the
+ports, copy `.env.example` to `.env` and edit it. `docker compose down` keeps
+stored data. Add `--volumes` to delete it.
 
 ## Planned stack
 
