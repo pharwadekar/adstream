@@ -1,0 +1,42 @@
+# Dataset and derived artifacts (CC BY-NC-SA 4.0, never committed)
+/data/
+*.tsv
+*.tsv.gz
+*.parquet
+
+# Model artifacts
+/mlruns/
+/mlartifacts/
+*.pt
+*.onnx
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+coverage.xml
+htmlcov/
+dist/
+*.egg-info/
+
+# Java
+target/
+
+# Node
+node_modules/
+
+# Secrets and local configuration
+.env
+.env.*
+!.env.example
+
+# Editors and OS
+.idea/
+.vscode/
+.cursor/
+.DS_Store
+Thumbs.db
