@@ -1,0 +1,72 @@
+# Architecture
+
+This is the target design for v1.0. Components are added milestone by milestone.
+
+```mermaid
+flowchart LR
+  Raw[Criteo TSV] --> Prep[Timeline builder]
+  Prep --> Timeline[Sorted event Parquet]
+  Timeline --> Replay[Replay service]
+  Replay --> Kafka[Kafka topics]
+  Kafka --> Flink[Flink jobs]
+  Flink --> Redis[Redis online store]
+  Flink --> Kafka
+  Kafka --> CH[ClickHouse]
+  Timeline --> Spark[PySpark offline features]
+  Spark --> Train[Training]
+  Train --> MLflow[MLflow registry]
+  MLflow --> API[FastAPI predict]
+  Redis --> API
+  API --> Kafka
+  Spark --> Parity[Parity checker]
+  CH --> Parity
+  CH --> Dash[React dashboard]
+  CH --> MCP[MCP investigation tools]
+  Prom[Prometheus and Grafana] --> MCP
+```
+
+## Topics
+
+| Topic | Key | Contents |
+| --- | --- | --- |
+| `ad-impressions` | user | Displayed ads, without outcomes |
+| `ad-clicks` | user | Clicks, with simulated delays |
+| `ad-conversions` | user | One event per conversion |
+| `user-features` | user | Updated user features |
+| `campaign-features` | campaign | Updated campaign features |
+| `anomaly-alerts` | campaign | Campaign performance anomalies |
+| `model-predictions` | user | Predictions with model version |
+| `dead-letter-queue` | none | Invalid events with a reason |
+
+Every event carries `event_id`, `schema_version`, `event_time` and
+`produced_at`.
+
+## Time
+
+Event time comes from the dataset and starts at 0. Wall-clock time is separate:
+a fast replay can cover many event hours in a few minutes. Online features
+therefore store an `as_of` event time, and readers check it instead of relying
+on Redis expiry alone.
+
+## Data characteristics
+
+Measured on the first 635,212 rows, about 31 hours of traffic:
+
+| Measure | Value |
+| --- | --- |
+| Click rate | 35.0% |
+| Conversion rate | 5.0% |
+| Unique users | 500,998 |
+| Campaigns | 664 |
+| Conversion delay | median 3.6 days, p90 21.0 days, maximum 30.0 days |
+
+The dataset is subsampled, so these rates do not represent real-world traffic.
+Most users appear only once or twice in this slice, so long user windows should
+carry more signal than short ones. Milestone 1 repeats this profile on the full
+dataset.
+
+## Decisions
+
+- [ADR 0001: Write Flink jobs in Java](adr/0001-flink-jobs-in-java.md)
+- [ADR 0002: Build an event timeline before replay](adr/0002-prebuilt-event-timeline.md)
+- [ADR 0003: Use bucketed state for long windows](adr/0003-bucketed-window-state.md)
