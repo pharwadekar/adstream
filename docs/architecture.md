@@ -41,6 +41,8 @@ flowchart LR
 Every event carries `event_id`, `schema_version`, `event_time` and
 `produced_at`.
 
+Schemas are in `contracts/events`. Feature rules are in [features.md](features.md).
+
 ## Time
 
 Event time comes from the dataset and starts at 0. Wall-clock time is separate:
