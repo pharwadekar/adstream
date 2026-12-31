@@ -40,7 +40,7 @@ flowchart LR
 | `replay-checkpoints` | fixed | Position of the replay |
 
 Every event carries `event_id`, `schema_version`, `event_time` and
-`produced_at`.
+`produced_at`. Consumers must read with `isolation.level=read_committed`.
 
 Topics are defined in `contracts/topics.yaml` and schemas in `contracts/events`. Feature rules are in [features.md](features.md).
 
@@ -70,3 +70,4 @@ that shape the design:
 - [ADR 0001: Write Flink jobs in Java](adr/0001-flink-jobs-in-java.md)
 - [ADR 0002: Build an event timeline before replay](adr/0002-prebuilt-event-timeline.md)
 - [ADR 0003: Use bucketed state for long windows](adr/0003-bucketed-window-state.md)
+- [ADR 0004: Store the replay position in the same Kafka transaction as the events](adr/0004-transactional-replay.md)
