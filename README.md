@@ -58,6 +58,17 @@ the events per second. `--speed 3600` keeps the original gaps between events and
 plays one hour per second instead. Switching to another timeline requires
 `uv run python -m tools.topics reset`.
 
+Events that do not match their schema go to the `dead-letter-queue` topic with a
+reason, and the replay continues. To try them again, for example after
+correcting a schema:
+
+```sh
+uv run python -m services.dead_letters
+```
+
+Republished events keep their original event time, so consumers see them as
+late.
+
 ## Planned stack
 
 | Area | Technology |

@@ -10,6 +10,17 @@
    [docs/requirements.md](docs/requirements.md).
 5. Rebase-merge once checks pass, so individual commits stay on `main`.
 
+## Checks
+
+```sh
+uv run ruff check . && uv run ruff format --check . && uv run mypy
+uv run pytest                                                # unit tests
+uv run pytest -m "integration or not integration" --cov      # all tests, needs Docker
+```
+
+Integration tests start their own Kafka on port 19092 and remove it afterwards.
+They do not touch the development services.
+
 ## Commits
 
 Use [Conventional Commits](https://www.conventionalcommits.org/): `feat`, `fix`,

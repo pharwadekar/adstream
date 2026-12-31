@@ -47,3 +47,15 @@ def validate(event: dict[str, Any]) -> None:
     ]
     if problems:
         raise InvalidEventError("; ".join(sorted(problems)))
+
+
+def parse(payload: str | bytes) -> dict[str, Any]:
+    """Decode and validate an event. Raise ``InvalidEventError`` if either fails."""
+    try:
+        event = json.loads(payload)
+    except ValueError as error:
+        raise InvalidEventError(f"not valid JSON: {error}") from error
+    if not isinstance(event, dict):
+        raise InvalidEventError("not a JSON object")
+    validate(event)
+    return event
