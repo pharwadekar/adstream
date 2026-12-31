@@ -50,20 +50,17 @@ on Redis expiry alone.
 
 ## Data characteristics
 
-Measured on the first 635,212 rows, about 31 hours of traffic:
+[docs/data-profile.md](data-profile.md) measures the full dataset. The findings
+that shape the design:
 
-| Measure | Value |
-| --- | --- |
-| Click rate | 35.0% |
-| Conversion rate | 5.0% |
-| Unique users | 500,998 |
-| Campaigns | 664 |
-| Conversion delay | median 3.6 days, p90 21.0 days, maximum 30.0 days |
-
-The dataset is subsampled, so these rates do not represent real-world traffic.
-Most users appear only once or twice in this slice, so long user windows should
-carry more signal than short ones. Milestone 1 repeats this profile on the full
-dataset.
+- About half of all users have a single impression, so long user windows carry
+  more signal than short ones.
+- The median conversion arrives 20.7 hours after the last clicked impression,
+  so labels are incomplete near any training cutoff.
+- `conversion_id` is not unique. 2,910 values are shared by several users, so
+  conversions are identified by `conversion_id` and user together.
+- `cost` and `time_since_last_click` reveal click outcomes.
+- The published description lists 45K conversions. The file contains 438,730.
 
 ## Decisions
 
