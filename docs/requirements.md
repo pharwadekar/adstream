@@ -24,7 +24,7 @@ section are targets. Measured results will be recorded in `docs/benchmarks/`.
 
 - **FR-1** Download the dataset with checksum and schema validation.
 - **FR-2** Build a sorted event timeline with one conversion event per
-  `conversion_id`.
+  `conversion_id` and user.
 - **FR-3** Replay at a fixed event rate or an event-time speed-up, with pause,
   resume and checkpoint.
 - **FR-4** Exclude outcome fields from impression events and prediction inputs:
