@@ -6,6 +6,8 @@ readme = "README.md"
 requires-python = ">=3.12,<3.13"
 dependencies = [
     "duckdb>=2.0.1",
+    "jsonschema>=4.26.0",
+    "pyyaml>=6.0.5",
 ]
 
 [dependency-groups]
@@ -14,6 +16,8 @@ dev = [
     "pytest",
     "pytest-cov",
     "ruff",
+    "types-jsonschema>=4.26.0.20261230",
+    "types-pyyaml>=6.0.12.20261230",
 ]
 
 [tool.uv]
@@ -29,7 +33,7 @@ select = ["E", "F", "W", "I", "UP", "B", "SIM", "PT", "RUF"]
 [tool.mypy]
 python_version = "3.12"
 strict = true
-files = ["dataset", "tools", "tests"]
+files = ["contracts", "dataset", "tools", "tests"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
@@ -38,7 +42,7 @@ addopts = "--strict-markers"
 
 [tool.coverage.run]
 branch = true
-source = ["dataset", "tools"]
+source = ["contracts", "dataset", "tools"]
 
 [tool.coverage.report]
 show_missing = true

@@ -1,0 +1,31 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Ad click",
+  "description": "A user clicked an ad. The delay after the impression is simulated.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "event_id",
+    "event_type",
+    "schema_version",
+    "event_time",
+    "produced_at",
+    "user_id",
+    "campaign_id",
+    "impression_id"
+  ],
+  "properties": {
+    "event_id": { "type": "string", "pattern": "^c-[0-9]+$" },
+    "event_type": { "const": "click" },
+    "schema_version": { "const": 1 },
+    "event_time": { "type": "integer", "minimum": 0 },
+    "produced_at": { "type": "integer", "minimum": 0 },
+    "user_id": { "type": "integer", "minimum": 0 },
+    "campaign_id": { "type": "integer", "minimum": 0 },
+    "impression_id": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "The impression that was clicked."
+    }
+  }
+}
