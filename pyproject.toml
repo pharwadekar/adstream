@@ -5,6 +5,7 @@ description = "Real-time advertising event streaming and ML feature platform"
 readme = "README.md"
 requires-python = ">=3.12,<3.13"
 dependencies = [
+    "confluent-kafka>=2.16.2",
     "duckdb>=2.0.1",
     "jsonschema>=4.26.0",
     "pyyaml>=6.0.5",
@@ -35,10 +36,15 @@ python_version = "3.12"
 strict = true
 files = ["contracts", "dataset", "tools", "tests"]
 
+[[tool.mypy.overrides]]
+module = "confluent_kafka.*"
+implicit_reexport = true
+
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 pythonpath = ["."]
-addopts = "--strict-markers"
+addopts = "--strict-markers -m 'not integration'"
+markers = ["integration: needs Docker, run with pytest -m integration"]
 
 [tool.coverage.run]
 branch = true
