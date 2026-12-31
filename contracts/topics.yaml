@@ -1,0 +1,26 @@
+# Kafka topics. Settings that are not listed use the broker defaults from
+# compose.yaml. Topics for later components are added together with them.
+
+version: 1
+
+topics:
+  # The three event topics are keyed by user_id and have the same number of
+  # partitions, so all events of one user share a partition number.
+  - name: ad-impressions
+    partitions: 12
+    event: impression
+  - name: ad-clicks
+    partitions: 12
+    event: click
+  - name: ad-conversions
+    partitions: 12
+    event: conversion
+
+  - name: dead-letter-queue
+    partitions: 1
+
+  # Replay positions. Compaction keeps the latest one.
+  - name: replay-checkpoints
+    partitions: 1
+    config:
+      cleanup.policy: compact

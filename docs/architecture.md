@@ -37,11 +37,12 @@ flowchart LR
 | `anomaly-alerts` | campaign | Campaign performance anomalies |
 | `model-predictions` | user | Predictions with model version |
 | `dead-letter-queue` | none | Invalid events with a reason |
+| `replay-checkpoints` | fixed | Position of the replay |
 
 Every event carries `event_id`, `schema_version`, `event_time` and
 `produced_at`.
 
-Schemas are in `contracts/events`. Feature rules are in [features.md](features.md).
+Topics are defined in `contracts/topics.yaml` and schemas in `contracts/events`. Feature rules are in [features.md](features.md).
 
 ## Time
 
