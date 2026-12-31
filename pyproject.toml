@@ -34,7 +34,7 @@ select = ["E", "F", "W", "I", "UP", "B", "SIM", "PT", "RUF"]
 [tool.mypy]
 python_version = "3.12"
 strict = true
-files = ["contracts", "dataset", "tools", "tests"]
+files = ["contracts", "dataset", "services", "tools", "tests"]
 
 [[tool.mypy.overrides]]
 module = "confluent_kafka.*"
@@ -48,7 +48,7 @@ markers = ["integration: needs Docker, run with pytest -m integration"]
 
 [tool.coverage.run]
 branch = true
-source = ["contracts", "dataset", "tools"]
+source = ["contracts", "dataset", "services", "tools"]
 
 [tool.coverage.report]
 show_missing = true
