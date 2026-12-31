@@ -6,6 +6,7 @@ from typing import Protocol
 
 from contracts import events, topics
 from dataset.timeline import to_event
+from services import dead_letters
 from services.replay.pacing import Pacer
 from services.replay.publisher import Checkpoint, Message, encode
 from services.replay.source import Row
@@ -40,6 +41,7 @@ class Runner:
         self._batch_deadline = 0.0
         self._last_row: Row | None = None
         self.published = 0
+        self.rejected = 0
 
     def run(self, rows: Iterable[Row]) -> None:
         """Publish ``rows`` until they run out or a stop is requested."""
@@ -68,12 +70,19 @@ class Runner:
     def _add(self, row: Row) -> None:
         if not self._batch:
             self._batch_deadline = self._clock() + BATCH_INTERVAL_S
-        event = to_event(row, produced_at=time.time_ns() // 1_000_000)
-        events.validate(event)
-        key = str(event["user_id"]).encode()
-        self._batch.append(Message(self._topics[event["event_type"]], key, encode(event)))
+        self._batch.append(self._to_message(row))
         self._last_row = row
         self._pacer.advance()
+
+    def _to_message(self, row: Row) -> Message:
+        event = to_event(row, produced_at=time.time_ns() // 1_000_000)
+        payload = encode(event)
+        try:
+            events.validate(event)
+        except events.InvalidEventError as error:
+            self.rejected += 1
+            return dead_letters.letter("replay", str(error), payload.decode())
+        return Message(self._topics[event["event_type"]], str(event["user_id"]).encode(), payload)
 
     def _publish_batch(self) -> None:
         if not self._batch or self._last_row is None:
@@ -87,8 +96,9 @@ class Runner:
         if self._last_row is None:
             return
         rate = self.published / elapsed_s if elapsed_s > 0 else 0.0
+        invalid = f", {self.rejected:,} of them invalid" if self.rejected else ""
         print(
-            f"published {self.published:,} events ({rate:,.0f}/s), "
+            f"published {self.published:,} events ({rate:,.0f}/s){invalid}, "
             f"day {self._last_row['event_time'] / 86400:.2f} of the timeline",
             flush=True,
         )

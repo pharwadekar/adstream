@@ -6,7 +6,6 @@ from typing import Any
 import pytest
 from confluent_kafka import KafkaError, KafkaException
 
-from contracts.events import InvalidEventError
 from services.replay import publisher as pub
 from services.replay.pacing import FixedRate, Pacer, SpeedUp
 from services.replay.runner import MAX_BATCH_EVENTS, Runner
@@ -133,14 +132,6 @@ def test_messages_go_to_the_topic_of_their_type(
 
     message = recorder.batches[0][1][0]
     assert (message.topic, message.key) == ("ad-clicks", b"1")
-
-
-def test_invalid_event_is_not_published(fake_time: FakeTime, recorder: RecordingPublisher) -> None:
-    runner = Runner(recorder, Pacer(FixedRate(10), fake_time.clock), "t")
-
-    with pytest.raises(InvalidEventError):
-        runner.run([click(0) | {"user_id": -1}])
-    assert recorder.batches == []
 
 
 def test_timeline_reads_from_any_position(

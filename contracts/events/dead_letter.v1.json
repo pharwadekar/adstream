@@ -1,0 +1,30 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Dead letter",
+  "description": "An event that could not be processed, kept with the reason.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "source", "reason", "payload", "failed_at", "attempts"],
+  "properties": {
+    "schema_version": { "const": 1 },
+    "source": {
+      "type": "string",
+      "description": "The component that rejected the event."
+    },
+    "reason": { "type": "string", "minLength": 1 },
+    "payload": {
+      "type": "string",
+      "description": "The rejected event exactly as it was, normally JSON text."
+    },
+    "failed_at": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "Wall-clock time of the latest failure, in Unix milliseconds."
+    },
+    "attempts": {
+      "type": "integer",
+      "minimum": 1,
+      "description": "How many times the event was rejected."
+    }
+  }
+}
