@@ -54,7 +54,11 @@ def read_checkpoint(bootstrap_servers: str) -> Checkpoint | None:
     )
     latest = None
     try:
-        consumer.assign([TopicPartition(topics.REPLAY_CHECKPOINTS, 0, OFFSET_BEGINNING)])
+        partition = TopicPartition(topics.REPLAY_CHECKPOINTS, 0, OFFSET_BEGINNING)
+        # A running replay keeps adding checkpoints, so the end of the topic may
+        # never be reached. Stop at the end as it is now.
+        _, end = consumer.get_watermark_offsets(partition, timeout=TIMEOUT_S)
+        consumer.assign([partition])
         while True:
             message = consumer.poll(TIMEOUT_S)
             if message is None:
@@ -65,6 +69,9 @@ def read_checkpoint(bootstrap_servers: str) -> Checkpoint | None:
                     break
                 raise KafkaException(error)
             latest = message.value()
+            offset = message.offset()
+            if offset is not None and offset >= end - 1:
+                break
     finally:
         consumer.close()
     return Checkpoint(**json.loads(latest)) if latest else None

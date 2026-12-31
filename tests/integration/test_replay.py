@@ -1,6 +1,7 @@
 import json
 import subprocess
 import sys
+import time
 from pathlib import Path
 from typing import Any
 
@@ -113,6 +114,24 @@ def test_other_timeline_is_refused(
 
     assert run(kafka, timeline) == 1
     assert "different timeline" in capsys.readouterr().out
+
+
+def test_position_can_be_read_during_a_replay(kafka: str, timeline: Path) -> None:
+    command = [sys.executable, "-m", "services.replay", "--bootstrap-servers", kafka]
+    command += ["--timeline", str(timeline), "--rate", "200"]
+    process = subprocess.Popen(command, stdout=subprocess.DEVNULL)
+    try:
+        positions: list[int] = []
+        deadline = time.monotonic() + 20
+        while len(set(positions)) < 4:
+            assert time.monotonic() < deadline
+            checkpoint = read_checkpoint(kafka)
+            positions.append(checkpoint.next_sequence if checkpoint else 0)
+        assert process.poll() is None
+    finally:
+        process.kill()
+        process.wait()
+    assert positions == sorted(positions)
 
 
 def test_second_replay_replaces_the_first(kafka: str, timeline: Path) -> None:
