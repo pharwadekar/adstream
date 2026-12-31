@@ -8,8 +8,8 @@ serves click and conversion predictions from them.
 
 ## Status
 
-Early development. Milestone 0 (project foundation) is in progress. Only the
-local Kafka and Redis services run so far.
+Early development. The local Kafka and Redis services run, and the dataset can be
+turned into an event timeline. Nothing is streamed yet.
 
 ## Run the local services
 
@@ -24,6 +24,20 @@ docker compose down
 Kafka listens on `localhost:9092` and Redis on `localhost:6379`. To change the
 ports, copy `.env.example` to `.env` and edit it. `docker compose down` keeps
 stored data. Add `--volumes` to delete it.
+
+## Prepare the data
+
+Requires [uv](https://docs.astral.sh/uv/) and about 2 GB of free disk space.
+
+```sh
+uv sync
+uv run python -m dataset.download                      # 653 MB, resumes if interrupted
+uv run python -m dataset.timeline --sample-percent 5   # sample for development
+uv run python -m dataset.timeline                      # all 22.9M events
+```
+
+Files are written to `data/`, which git ignores. See the
+[data profile](docs/data-profile.md) for what the dataset contains.
 
 ## Planned stack
 
