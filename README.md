@@ -21,6 +21,12 @@ bash infra/smoke-test.sh
 docker compose down
 ```
 
+Create the Kafka topics once, or use `reset` to delete all events and start over:
+
+```sh
+uv run python -m tools.topics create
+```
+
 Kafka listens on `localhost:9092` and Redis on `localhost:6379`. To change the
 ports, copy `.env.example` to `.env` and edit it. `docker compose down` keeps
 stored data. Add `--volumes` to delete it.
