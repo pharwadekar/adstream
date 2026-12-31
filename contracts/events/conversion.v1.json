@@ -1,0 +1,50 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Conversion",
+  "description": "A user converted. Published once per conversion, not once per impression.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "event_id",
+    "event_type",
+    "schema_version",
+    "event_time",
+    "produced_at",
+    "user_id",
+    "campaign_id",
+    "conversion_id",
+    "impression_ids",
+    "last_click_time",
+    "attributed"
+  ],
+  "properties": {
+    "event_id": { "type": "string", "pattern": "^v-[0-9]+-[0-9]+$" },
+    "event_type": { "const": "conversion" },
+    "schema_version": { "const": 1 },
+    "event_time": { "type": "integer", "minimum": 0 },
+    "produced_at": { "type": "integer", "minimum": 0 },
+    "user_id": { "type": "integer", "minimum": 0 },
+    "campaign_id": { "type": "integer", "minimum": 0 },
+    "conversion_id": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "Not unique on its own. Unique together with user_id."
+    },
+    "impression_ids": {
+      "type": "array",
+      "items": { "type": "integer", "minimum": 0 },
+      "minItems": 1,
+      "uniqueItems": true,
+      "description": "Clicked impressions that preceded the conversion, oldest first."
+    },
+    "last_click_time": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "Event time of the latest click on these impressions."
+    },
+    "attributed": {
+      "type": "boolean",
+      "description": "Whether the conversion was attributed to Criteo."
+    }
+  }
+}

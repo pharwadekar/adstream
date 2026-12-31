@@ -1,0 +1,130 @@
+# Feature definitions. The Flink and PySpark implementations must both follow
+# these rules, which are explained in docs/features.md.
+#
+# A window of W seconds with buckets of B seconds, evaluated at time t, covers
+# events where floor(t / B) * B - W <= event_time < t.
+
+version: 1
+
+smoothing:
+  # (clicks + prior_rate * prior_weight) / (impressions + prior_weight)
+  prior_rate: 0.35
+  prior_weight: 20
+
+features:
+  - name: user_impressions_5m
+    entity: user
+    kind: count
+    event: impression
+    window_s: 300
+    bucket_s: 10
+  - name: user_impressions_1h
+    entity: user
+    kind: count
+    event: impression
+    window_s: 3600
+    bucket_s: 60
+  - name: user_impressions_24h
+    entity: user
+    kind: count
+    event: impression
+    window_s: 86400
+    bucket_s: 300
+  - name: user_impressions_7d
+    entity: user
+    kind: count
+    event: impression
+    window_s: 604800
+    bucket_s: 3600
+  - name: user_clicks_1h
+    entity: user
+    kind: count
+    event: click
+    window_s: 3600
+    bucket_s: 60
+  - name: user_clicks_24h
+    entity: user
+    kind: count
+    event: click
+    window_s: 86400
+    bucket_s: 300
+  - name: user_ctr_24h
+    entity: user
+    kind: smoothed_ctr
+    window_s: 86400
+    bucket_s: 300
+  - name: user_ctr_7d
+    entity: user
+    kind: smoothed_ctr
+    window_s: 604800
+    bucket_s: 3600
+  - name: user_campaign_impressions_24h
+    entity: user_campaign
+    kind: count
+    event: impression
+    window_s: 86400
+    bucket_s: 300
+  - name: user_distinct_campaigns_24h
+    entity: user
+    kind: distinct_campaigns
+    event: impression
+    window_s: 86400
+    bucket_s: 300
+  - name: user_seconds_since_last_click
+    entity: user
+    kind: seconds_since_last
+    event: click
+    window_s: 604800
+    bucket_s: 3600
+
+  - name: campaign_impressions_1h
+    entity: campaign
+    kind: count
+    event: impression
+    window_s: 3600
+    bucket_s: 60
+  - name: campaign_impressions_24h
+    entity: campaign
+    kind: count
+    event: impression
+    window_s: 86400
+    bucket_s: 300
+  - name: campaign_ctr_5m
+    entity: campaign
+    kind: smoothed_ctr
+    window_s: 300
+    bucket_s: 10
+    model_input: false
+  - name: campaign_ctr_1h
+    entity: campaign
+    kind: smoothed_ctr
+    window_s: 3600
+    bucket_s: 60
+  - name: campaign_ctr_24h
+    entity: campaign
+    kind: smoothed_ctr
+    window_s: 86400
+    bucket_s: 300
+  - name: campaign_ctr_7d
+    entity: campaign
+    kind: smoothed_ctr
+    window_s: 604800
+    bucket_s: 3600
+  - name: campaign_ctr_change
+    entity: campaign
+    kind: difference
+    minuend: campaign_ctr_1h
+    subtrahend: campaign_ctr_7d
+  - name: campaign_cost_1h
+    entity: campaign
+    kind: sum_cost
+    event: impression
+    window_s: 3600
+    bucket_s: 60
+    model_input: false
+  - name: campaign_conversion_rate_7d
+    entity: campaign
+    kind: matured_conversion_rate
+    window_s: 604800
+    bucket_s: 3600
+    maturity_s: 86400

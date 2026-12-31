@@ -1,0 +1,90 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Feature definitions",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["version", "smoothing", "features"],
+  "properties": {
+    "version": { "const": 1 },
+    "smoothing": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["prior_rate", "prior_weight"],
+      "properties": {
+        "prior_rate": { "type": "number", "exclusiveMinimum": 0, "exclusiveMaximum": 1 },
+        "prior_weight": { "type": "number", "exclusiveMinimum": 0 }
+      }
+    },
+    "features": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "oneOf": [
+          { "$ref": "#/$defs/eventWindow" },
+          { "$ref": "#/$defs/ctr" },
+          { "$ref": "#/$defs/conversionRate" },
+          { "$ref": "#/$defs/difference" }
+        ]
+      }
+    }
+  },
+  "$defs": {
+    "name": { "type": "string", "pattern": "^[a-z][a-z0-9_]*$" },
+    "entity": { "enum": ["user", "campaign", "user_campaign"] },
+    "seconds": { "type": "integer", "minimum": 1 },
+    "eventWindow": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "entity", "kind", "event", "window_s", "bucket_s"],
+      "properties": {
+        "name": { "$ref": "#/$defs/name" },
+        "entity": { "$ref": "#/$defs/entity" },
+        "kind": { "enum": ["count", "sum_cost", "distinct_campaigns", "seconds_since_last"] },
+        "event": { "enum": ["impression", "click"] },
+        "window_s": { "$ref": "#/$defs/seconds" },
+        "bucket_s": { "$ref": "#/$defs/seconds" },
+        "model_input": { "type": "boolean" }
+      }
+    },
+    "ctr": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "entity", "kind", "window_s", "bucket_s"],
+      "properties": {
+        "name": { "$ref": "#/$defs/name" },
+        "entity": { "$ref": "#/$defs/entity" },
+        "kind": { "const": "smoothed_ctr" },
+        "window_s": { "$ref": "#/$defs/seconds" },
+        "bucket_s": { "$ref": "#/$defs/seconds" },
+        "model_input": { "type": "boolean" }
+      }
+    },
+    "conversionRate": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "entity", "kind", "window_s", "bucket_s", "maturity_s"],
+      "properties": {
+        "name": { "$ref": "#/$defs/name" },
+        "entity": { "$ref": "#/$defs/entity" },
+        "kind": { "const": "matured_conversion_rate" },
+        "window_s": { "$ref": "#/$defs/seconds" },
+        "bucket_s": { "$ref": "#/$defs/seconds" },
+        "maturity_s": { "$ref": "#/$defs/seconds" },
+        "model_input": { "type": "boolean" }
+      }
+    },
+    "difference": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "entity", "kind", "minuend", "subtrahend"],
+      "properties": {
+        "name": { "$ref": "#/$defs/name" },
+        "entity": { "$ref": "#/$defs/entity" },
+        "kind": { "const": "difference" },
+        "minuend": { "$ref": "#/$defs/name" },
+        "subtrahend": { "$ref": "#/$defs/name" },
+        "model_input": { "type": "boolean" }
+      }
+    }
+  }
+}

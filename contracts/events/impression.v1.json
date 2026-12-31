@@ -1,0 +1,58 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Ad impression",
+  "description": "An ad was shown. Must not contain anything learned after that moment.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "event_id",
+    "event_type",
+    "schema_version",
+    "event_time",
+    "produced_at",
+    "user_id",
+    "campaign_id",
+    "impression_id",
+    "cost",
+    "context"
+  ],
+  "properties": {
+    "event_id": { "type": "string", "pattern": "^i-[0-9]+$" },
+    "event_type": { "const": "impression" },
+    "schema_version": { "const": 1 },
+    "event_time": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "Seconds since the first impression in the dataset."
+    },
+    "produced_at": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "Wall-clock time when the event was published, in Unix milliseconds."
+    },
+    "user_id": { "type": "integer", "minimum": 0 },
+    "campaign_id": { "type": "integer", "minimum": 0 },
+    "impression_id": { "type": "integer", "minimum": 0 },
+    "cost": {
+      "type": "number",
+      "minimum": 0,
+      "description": "Transformed price. Correlated with clicks, so not a model input."
+    },
+    "context": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["cat1", "cat2", "cat3", "cat4", "cat5", "cat6", "cat7", "cat8", "cat9"],
+      "properties": {
+        "cat1": { "type": "integer" },
+        "cat2": { "type": "integer" },
+        "cat3": { "type": "integer" },
+        "cat4": { "type": "integer" },
+        "cat5": { "type": "integer" },
+        "cat6": { "type": "integer" },
+        "cat7": { "type": "integer" },
+        "cat8": { "type": "integer" },
+        "cat9": { "type": "integer" }
+      }
+    }
+  }
+}
