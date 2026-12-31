@@ -27,7 +27,7 @@ Create the Kafka topics once, or use `reset` to delete all events and start over
 uv run python -m tools.topics create
 ```
 
-Kafka listens on `localhost:9092` and Redis on `localhost:6379`. To change the
+Kafka listens on `127.0.0.1:9092` and Redis on `127.0.0.1:6379`. To change the
 ports, copy `.env.example` to `.env` and edit it. `docker compose down` keeps
 stored data. Add `--volumes` to delete it.
 

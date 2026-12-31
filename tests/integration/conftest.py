@@ -43,7 +43,7 @@ def broker(compose: Compose) -> Iterator[str]:
     compose("down", "--volumes")
     try:
         compose("up", "--detach", "--wait", "kafka")
-        yield f"localhost:{PORT}"
+        yield f"127.0.0.1:{PORT}"
     finally:
         compose("down", "--volumes")
 
