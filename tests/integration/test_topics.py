@@ -48,7 +48,9 @@ def check_first_offset(error: object, message: object) -> None:
 def test_wrong_partition_count_is_reported(kafka: str, capsys: pytest.CaptureFixture[str]) -> None:
     admin = AdminClient({"bootstrap.servers": kafka})
     admin.delete_topics(["ad-clicks"])["ad-clicks"].result(10)
+    topics._wait_until(lambda present: "ad-clicks" not in present, admin)
     admin.create_topics([NewTopic("ad-clicks", 3, 1)])["ad-clicks"].result(10)
+    topics._wait_until(lambda present: "ad-clicks" in present, admin)
 
     assert topics.main(["create", "--bootstrap-servers", kafka]) == 1
     assert "ad-clicks has 3 partitions, expected 12" in capsys.readouterr().out
