@@ -8,8 +8,8 @@ serves click and conversion predictions from them.
 
 ## Status
 
-Early development. The local Kafka and Redis services run, and the dataset can be
-turned into an event timeline. Nothing is streamed yet.
+Early development. Historical events can be replayed into Kafka as a live stream.
+Nothing consumes them yet.
 
 ## Run the local services
 
@@ -44,6 +44,19 @@ uv run python -m dataset.timeline                      # all 22.9M events
 
 Files are written to `data/`, which git ignores. See the
 [data profile](docs/data-profile.md) for what the dataset contains.
+
+## Replay events
+
+With the services running, the topics created and a timeline built:
+
+```sh
+uv run python -m services.replay --timeline data/timeline/users-5pct.parquet
+```
+
+Press Ctrl+C to pause and run the same command to continue. `--rate 5000` sets
+the events per second. `--speed 3600` keeps the original gaps between events and
+plays one hour per second instead. Switching to another timeline requires
+`uv run python -m tools.topics reset`.
 
 ## Planned stack
 
