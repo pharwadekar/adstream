@@ -29,8 +29,8 @@ section are targets. Measured results will be recorded in `docs/benchmarks/`.
   resume and checkpoint.
 - **FR-4** Exclude outcome fields from impression events and prediction inputs:
   `click`, `conversion`, `conversion_timestamp`, `conversion_id`,
-  `attribution`, `click_pos` and `click_nb`. Exclude `cost` and `cpo` from
-  model inputs by default.
+  `attribution`, `click_pos`, `click_nb`, `cpo` and `time_since_last_click`.
+  Exclude `cost` from model inputs.
 - **FR-5** Send invalid events to `dead-letter-queue` with a reason, and
   support reprocessing.
 
